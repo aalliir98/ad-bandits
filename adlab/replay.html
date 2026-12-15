@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>از نمایش تا نصب | فاز اول</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#162e3e;font:15px/1.9 Tahoma,Arial,sans-serif}
+main{width:min(920px,94%);margin:32px auto}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,32px)}
+h2{font-size:18px}small,footer{color:#516677}small{font-size:13px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+section{padding:20px;margin-top:18px;background:white;border:1px solid #dfe6ea;border-radius:16px}
+.tag,button{background:#e2f4ef;color:#006655;font:inherit;border:0;border-radius:9px;padding:4px 12px}
+button{cursor:pointer}button:disabled{opacity:.42;cursor:default}#when{font-size:20px}
+input{width:100%;margin:16px 0;accent-color:#007e6e;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.stats div{padding:10px 14px;background:#f4f7fa;border-radius:12px}.stats b{display:block;font-size:25px}
+.stats div:nth-child(3){background:#e2f4ef;color:#006655}.stats div:last-child{background:#fff3dc;color:#874d00}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;margin:10px 0}
+th,td{text-align:right;border-bottom:1px solid #e8edef;padding:9px}th{font-size:13px;color:#516677}
+.pending{color:#985800}.yes{color:#007361;font-weight:bold}footer{padding:14px 4px;font-size:13px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}section{padding:14px}main{margin:16px auto}}
+</style>
+<main>
+<header><div><small>پروژهٔ پیشنهاد تبلیغ · فاز اول</small><h1>از نمایش تبلیغ تا ثبت نصب</h1></div><span class="tag">دادهٔ شبیه‌سازی‌شده</span></header>
+<section>
+<div class="line"><strong id="when"></strong><div><button id="prev">روز قبل</button> <button id="next">روز بعد</button></div></div>
+<input type="range" min="1" value="1" id="day" aria-label="روز شبیه‌سازی">
+<div class="line"><small>مجموع تا پایان روز انتخابی</small><button id="stop">آخرین روز نمایش</button></div>
+<div class="stats">
+<div>نمایش<b id="shows"></b></div><div>کلیک<b id="clicks"></b></div>
+<div>نصب قطعی<b id="installs"></b></div><div>در انتظار نتیجه<b id="pending"></b></div>
+</div>
+<p id="today" aria-live="polite"></p>
+</section>
+<section>
+<h2>سرنوشت چند نمایش از همین اجرا</h2>
+<small>روز را جلو ببر تا ببینی نتیجهٔ کدام کلیک مشخص می‌شود.</small>
+<div class="scroll"><table><thead><tr><th>درخواست</th><th>روز نمایش</th><th>علاقه</th><th>تبلیغ</th><th>کلیک</th><th>وضعیت نصب</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>در این شبیه‌سازی، بدون کلیک نصبی نداریم. پس از کلیک، تا زمان نصب یا پایان مهلت هفت‌روزه صبر می‌کنیم.</small>
+</section>
+<footer>انتخاب تصادفی یکنواخت · فقط نتیجهٔ تبلیغ نمایش‌داده‌شده را می‌بینیم. نمونه‌های جدول برای آموزش انتخاب شده‌اند.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id), num=n=>n.toLocaleString('fa-IR');
+const slider=el('day'), stopDay=data.days.filter(d=>d.impressions>0).length;
+const interests={games:'بازی',shopping:'خرید',education:'آموزش'};
+slider.max=data.days.length;
+function render(day){
+  slider.value=day;
+  const d=data.days[day-1], sum=key=>data.days.slice(0,day).reduce((s,r)=>s+r[key],0);
+  el('when').textContent='روز '+num(day)+' از '+num(data.days.length)+(day>stopDay?' · دریافت نتایج باقی‌مانده':' · نمایش تبلیغ');
+  el('prev').disabled=day===1;el('next').disabled=day===data.days.length;
+  el('shows').textContent=num(sum('impressions'));el('clicks').textContent=num(sum('clicks'));
+  el('installs').textContent=num(sum('installs_received'));el('pending').textContent=num(d.pending);
+  el('today').textContent=(d.impressions?'امروز '+num(d.impressions)+' تبلیغ نمایش داده شد':'امروز تبلیغ جدیدی نمایش داده نشد')+' و '+num(d.installs_received)+' نصب به ثبت رسید.';
+  el('rows').replaceChildren();
+  for(const f of data.examples){
+    const i=f.impression;
+    if(i.day>day)continue;
+    const pending=day<f.observed_day;
+    const status=pending?'در انتظار':(f.installed?'نصب شد':'بدون نصب')+' · روز '+num(f.observed_day);
+    const row=el('rows').insertRow();
+    for(const value of [num(i.request_id),num(i.day),interests[i.context.interest],i.ad,i.clicked?'بله':'خیر',status]){
+      row.insertCell().textContent=value;
+    }
+    row.lastChild.className=pending?'pending':f.installed?'yes':'';
+  }
+}
+slider.oninput=()=>render(Number(slider.value));
+el('prev').onclick=()=>render(Number(slider.value)-1);
+el('next').onclick=()=>render(Number(slider.value)+1);
+el('stop').onclick=()=>render(stopDay);
+render(1);
+</script>
+</html>
