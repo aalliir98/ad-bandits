@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>از نمایش تا نصب | فاز اول</title>
+<title>از نمایش تا نصب | {{policy}}</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#162e3e;font:15px/1.9 Tahoma,Arial,sans-serif}
 main{width:min(920px,94%);margin:32px auto}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,32px)}
@@ -20,7 +20,7 @@ th,td{text-align:right;border-bottom:1px solid #e8edef;padding:9px}th{font-size:
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}section{padding:14px}main{margin:16px auto}}
 </style>
 <main>
-<header><div><small>پروژهٔ پیشنهاد تبلیغ · فاز اول</small><h1>از نمایش تبلیغ تا ثبت نصب</h1></div><span class="tag">دادهٔ شبیه‌سازی‌شده</span></header>
+<header><div><small>پروژهٔ پیشنهاد تبلیغ · <bdi>{{policy}} / {{mode}}</bdi></small><h1>از نمایش تبلیغ تا ثبت نصب</h1></div><span class="tag">دادهٔ شبیه‌سازی‌شده</span></header>
 <section>
 <div class="line"><strong id="when"></strong><div><button id="prev">روز قبل</button> <button id="next">روز بعد</button></div></div>
 <input type="range" min="1" value="1" id="day" aria-label="روز شبیه‌سازی">
@@ -35,9 +35,9 @@ th,td{text-align:right;border-bottom:1px solid #e8edef;padding:9px}th{font-size:
 <h2>سرنوشت چند نمایش از همین اجرا</h2>
 <small>روز را جلو ببر تا ببینی نتیجهٔ کدام کلیک مشخص می‌شود.</small>
 <div class="scroll"><table><thead><tr><th>درخواست</th><th>روز نمایش</th><th>علاقه</th><th>تبلیغ</th><th>کلیک</th><th>وضعیت نصب</th></tr></thead><tbody id="rows"></tbody></table></div>
-<small>در این شبیه‌سازی، بدون کلیک نصبی نداریم. پس از کلیک، تا زمان نصب یا پایان مهلت هفت‌روزه صبر می‌کنیم.</small>
+<small>نصب به کلیک نیاز دارد. در حالت تأخیری، نتیجهٔ کلیک تا هفت روز بعد مشخص می‌شود.</small>
 </section>
-<footer>انتخاب تصادفی یکنواخت · فقط نتیجهٔ تبلیغ نمایش‌داده‌شده را می‌بینیم. نمونه‌های جدول برای آموزش انتخاب شده‌اند.</footer>
+<footer>فقط نتیجهٔ تبلیغ نمایش‌داده‌شده را می‌بینیم. نمونه‌های جدول برای آموزش انتخاب شده‌اند.</footer>
 </main>
 <script>
 const data=/*DATA*/;

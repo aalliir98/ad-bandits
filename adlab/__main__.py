@@ -1,10 +1,11 @@
-"""Reproduce the phase-one baseline with python -m adlab."""
+"""Run one ad recommendation policy and replay the resulting events."""
 import argparse
 import csv
 from dataclasses import asdict
 from pathlib import Path
 
-from .experiment import Run, UniformRandom, simulate
+from .experiment import MODES, Run, simulate
+from .evaluation.benchmark import POLICIES, measure
 from .replay import write_replay
 from .world import ADS
 
@@ -19,7 +20,7 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def export(run: Run, directory: Path):
+def export(run: Run, directory: Path, policy="Random", mode="delayed"):
     directory.mkdir(exist_ok=True, parents=True)
     write_csv(directory / "ads.csv", (asdict(ad) for ad in ADS))
     write_csv(directory / "impressions.csv", (
@@ -32,7 +33,7 @@ def export(run: Run, directory: Path):
              installed=f.installed) for f in run.feedback
     ))
     write_csv(directory / "daily.csv", (asdict(row) for row in run.daily))
-    write_replay(run, directory / "replay-fa.html")
+    write_replay(run, directory / "replay-fa.html", policy, mode)
 
 
 def main():
@@ -40,17 +41,27 @@ def main():
     parser.add_argument("--days", type=int, default=14)
     parser.add_argument("--per-day", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--out", type=Path, default=Path("output"))
+    parser.add_argument("--policy", choices=POLICIES, default="Random")
+    parser.add_argument("--mode", choices=MODES, default="delayed")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if min(args.days, args.per_day) <= 0 or args.seed < 0:
         parser.error("Use positive days and per-day, and a nonnegative seed")
-    run = simulate(UniformRandom(), days=args.days, per_day=args.per_day, seed=args.seed)
-    export(run, args.out)
+    if args.out is None:
+        args.out = Path("output")
+        if (args.policy, args.mode) != ("Random", "delayed"):
+            args.out /= f"{args.policy}-{args.mode}"
+    run = simulate(POLICIES[args.policy](), days=args.days, per_day=args.per_day,
+                   seed=args.seed, mode=args.mode)
+    export(run, args.out, args.policy, args.mode)
+    metrics, curve = measure(run, args.days)
+    write_csv(args.out / "learning.csv", curve)
     n = len(run.impressions)
     clicks = sum(d.clicks for d in run.daily)
     early = sum(d.installs_received for d in run.daily[:args.days])
     total = sum(d.installs_received for d in run.daily)
-    print(f"Uniform random | seed={args.seed} | {args.days} serving days")
+    print(f"{args.policy} | {args.mode} | seed={args.seed} | {args.days} serving days")
+    print(f"Expected regret: {metrics['regret']:.2f} | optimal choices: {metrics['best_pct']:.2f}%")
     print(f"Impressions: {n:,} | clicks: {clicks:,} | CTR: {clicks / n:.2%}")
     print(f"Installs known at end of day {args.days}: {early}")
     print(f"Pending at that point: {run.daily[args.days - 1].pending}")
