@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقایسهٔ الگوریتم‌های پیشنهاد تبلیغ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f6;color:#172d40;font:15px/1.85 Tahoma,Arial,sans-serif}
+main{width:min(1120px,94%);margin:26px auto 50px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,31px);letter-spacing:-.6px}
+h2{font-size:18px}small,footer,.muted{color:#53677a;font-size:13px}
+header{background:#102f40;color:white;border-radius:20px;padding:24px 28px}
+header small{color:#90e6d3}header p{font-size:14px;color:#d0dfeb}
+section,.tile{padding:18px 22px;background:white;border-radius:16px;border:1px solid #dfe5e9}
+section,.tiles,footer{margin-top:16px}.line,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filters{justify-content:flex-start}.filters label{flex:1;min-width:190px}
+select{font:inherit;border:1px solid #bdcbd3;background:#fff;color:#183748;padding:6px 12px;border-radius:8px;max-width:100%;cursor:pointer}
+.filters select{display:block;width:100%;margin-top:5px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile b{display:block;font:700 29px/1.6 Arial;color:#007364;text-align:right}
+.tile{padding:14px 18px;font-size:14px}
+svg{display:block;width:100%;font:13px Arial;color:#456}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;direction:ltr}
+.legend b{font:600 14px Arial;display:flex;gap:6px;align-items:center}
+.legend i{width:20px;height:4px;border-radius:4px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+td,th{padding:9px 10px;text-align:right;border-bottom:1px solid #e8edef}
+td{font-variant-numeric:tabular-nums;direction:ltr}th{color:#526a79;font-size:13px}
+tr.chosen{background:#e2f6f1;color:#075e57;font-weight:bold}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bar{margin:15px 0}.track{height:11px;background:#edf1f4;border-radius:5px;overflow:hidden}
+.track i{height:100%;display:block;background:#008677}
+.track.alt i{background:#ba6219}.track.alt{height:7px;margin-top:3px}
+#caption,#explain{margin-top:10px}#caption{font-size:14px}
+#days{width:100%;accent-color:#008677;direction:ltr}
+#readout{display:flex;gap:15px;flex-wrap:wrap;align-items:center}
+@media(max-width:750px){.tiles{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr;gap:0}section,header,.tile{padding:14px}svg{min-width:570px}}
+</style>
+<main>
+<header>
+<small>آزمایشگاه تبلیغات ‌ / ‌ فاز دوم</small>
+<h1>کدام روش به نصب بیشتری می‌رسد؟</h1>
+<p id="setup"></p>
+</header>
+<section>
+<div class="filters">
+<label>زمان دریافت نتیجه<select id="mode">
+<option value="delayed">تأخیر تا هفت روز</option>
+<option value="same_day">پایان همان روز</option>
+<option value="immediate">فوری بعد از هر نمایش</option>
+</select></label>
+<label>الگوریتم اصلی<select id="first" dir="ltr"></select></label>
+<label>مقایسه با<select id="second" dir="ltr"></select></label>
+</div>
+<p id="explain" class="muted"></p>
+</section>
+<div class="tiles">
+<div class="tile">نصب در هزار نمایش<b dir="ltr" id="ipm"></b><small id="ci"></small></div>
+<div class="tile">اختلاف با روش دوم<b dir="ltr" id="delta"></b><small>نصب در هزار نمایش</small></div>
+<div class="tile">فرصت‌های ازدست‌رفته<b dir="ltr" id="reg"></b><small>تعداد مورد انتظار نصب</small></div>
+<div class="tile">انتخاب بهترین تبلیغ<b dir="ltr" id="best"></b><small>براساس احتمال واقعی محیط</small></div>
+</div>
+<section>
+<div class="line"><h2>روند یادگیری</h2><select id="metric" aria-label="معیار نمودار">
+<option value="ipm">نصب تجمعی در هزار نمایش</option>
+<option value="installs">تعداد تجمعی نصب‌ها</option>
+<option value="regret">فرصت ازدست‌رفتهٔ تجمعی</option>
+<option value="daily_cvr_pct">نرخ نصب روزانه ٪</option>
+<option value="daily_best_pct">انتخاب بهینهٔ روزانه ٪</option>
+<option value="daily_off_pct">فاصله گرفتن از انتخاب حریصانه ٪</option>
+</select></div>
+<div class="scroll"><svg id="plot" viewBox="0 0 920 300" role="img" aria-label="مقایسه بر حسب روز نمایش" dir="ltr"></svg></div>
+<input id="days" type="range" min="1" aria-label="روز نمایش">
+<div id="readout" aria-live="polite"></div>
+<p id="caption" class="muted"></p>
+</section>
+<div class="pair">
+<section><h2>سهم نمایش هر تبلیغ</h2><div id="ads"></div><div class="legend"></div></section>
+<section><h2>نصب در هزار نمایش به تفکیک علاقه</h2><div id="groups"></div><div class="legend"></div>
+<p class="muted">برای هر گروه، نصب‌های نهایی تمام اجراها بر تعداد نمایش‌های همان گروه تقسیم شده است.</p></section>
+</div>
+<section>
+<div class="line"><h2>نتایج همهٔ روش‌ها</h2><small>مرتب‌شده بر اساس نصب در هزار نمایش</small></div>
+<div class="scroll"><table>
+<thead><tr><th>روش</th><th>میانگین نصب</th><th>در هزار نمایش</th><th>بازهٔ ۹۵٪</th><th>انحراف معیار</th><th>نرخ کلیک ٪</th><th>پشیمانی</th><th>بهینه ٪</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p id="contrast" class="muted"></p>
+</section>
+<footer>داده‌ها مصنوعی‌اند. فقط Oracle به احتمال واقعی نصب دسترسی دارد. بازه‌ها از بازنمونه‌گیری اجراهای مستقل ساخته شده‌اند. عدد بزرگ‌تر برای نصب و عدد کوچک‌تر برای پشیمانی بهتر است. EG همان روش ε-Greedy است.</footer>
+</main>
+<script>
+const data=/*BENCHMARK*/;
+const $=id=>document.getElementById(id);
+const cfg=data.config, fmt=(n,d=2)=>n==null?'—':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d});
+const names=data.summary.filter(r=>r.mode==='delayed').map(r=>r.policy);
+const colors=['#007765','#b65712','#68778c','#6756ab'];
+const lineLegend=(name,i)=>'<b style="color:'+colors[i]+'"><i style="background:'+colors[i]+'"></i>'+name+'</b>';
+$('setup').textContent=fmt(cfg.seeds)+' اجرای مستقل برای هر حالت · '+fmt(cfg.days)+' روز نمایش · '+fmt(cfg.days*cfg.per_day)+' درخواست در هر اجرا · دادهٔ مصنوعی';
+for(const id of ['first','second']){
+  $(id).innerHTML=names.map(n=>'<option>'+n+'</option>').join('');
+}
+$('first').value='ContextualTS';$('second').value='LinUCB';
+$('days').max=cfg.days;$('days').value=cfg.days;
+function bars(target,a,b,labels,pct){
+  const max=pct?100:Math.max(1,...Object.keys(labels).flatMap(k=>[a[k],b[k]]));
+  $(target).innerHTML=Object.entries(labels).map(([k,label])=>
+    '<div class="bar"><div class="line"><b>'+label+'</b><span dir="ltr" style="color:'+colors[0]+'">'+fmt(a[k])+(pct?'%':'')+
+    ' &nbsp; <span style="color:'+colors[1]+'">'+fmt(b[k])+(pct?'%':'')+'</span></span></div>'+
+    [a,b].map((r,i)=>'<div class="track '+(i?'alt':'')+'"><i style="width:'+100*r[k]/max+'%"></i></div>').join('')+'</div>').join('');
+}
+function chart(){
+  const m=$('metric').value, day=Number($('days').value), mode=$('mode').value;
+  const list=[...new Set([$('first').value,$('second').value,'Random','Oracle'])];
+  const series=list.map((name,i)=>({name,i,points:data.curves.filter(r=>r.mode===mode&&r.policy===name)}))
+    .filter(s=>s.points[0][m]!=null);
+  const max=Math.max(1,...series.flatMap(s=>s.points.map(r=>r[m])))*1.06;
+  const x=d=>65+(d-1)*825/Math.max(1,cfg.days-1), y=v=>255-v/max*220;
+  let svg='';
+  for(let i=0;i<6;i++){
+    const v=max*i/5;
+    svg+='<path d="M65 '+y(v)+' H890" stroke="#dce4e8"/><text x="54" y="'+(y(v)+4)+'" text-anchor="end" fill="#54677b">'+fmt(v,1)+'</text>';
+  }
+  for(let d=1;d<=cfg.days;d+=Math.ceil(cfg.days/16)){
+    svg+='<text x="'+x(d)+'" y="280" text-anchor="middle" fill="#435b71">'+fmt(d)+'</text>';
+  }
+  svg+='<path d="M'+x(day)+' 18 V255" stroke="#8aa0ad" stroke-dasharray="3 4"/>';
+  for(const s of [...series].reverse()){
+    const points=s.points.map(r=>x(r.day)+','+y(r[m])).join(' ');
+    svg+='<polyline points="'+points+'" fill="none" stroke="'+colors[s.i]+'" stroke-width="'+(s.i<2?3:2)+'" '+(s.i<2?'':'stroke-dasharray="6 4"')+'/>';
+    svg+='<circle cx="'+x(day)+'" cy="'+y(s.points[day-1][m])+'" r="5" stroke="white" fill="'+colors[s.i]+'"/>';
+  }
+  $('plot').innerHTML=svg;
+  $('readout').innerHTML='<b>روز '+fmt(day)+'</b>'+series.map(s=>'<span dir="ltr" style="color:'+colors[s.i]+'">'+s.name+' &nbsp; '+fmt(s.points[day-1][m])+'</span>').join('');
+  $('caption').textContent=m==='daily_off_pct'?'درصد انتخاب‌هایی که تخمین میانگین آن‌ها از بهترین میانگین فعلی کمتر بود. برای Random و Oracle تعریف نشده است. در صورت خالی بودن نمودار، یک روش یادگیرنده انتخاب کنید.':'محور افقی روز نمایش است. هر نصب به روز نمایش تبلیغ برمی‌گردد، حتی اگر چند روز بعد گزارش شده باشد.';
+}
+function refresh(){
+  const mode=$('mode').value;
+  const rows=data.summary.filter(r=>r.mode===mode).sort((a,b)=>b.ipm-a.ipm);
+  const a=rows.find(r=>r.policy===$('first').value), b=rows.find(r=>r.policy===$('second').value);
+  $('explain').textContent={immediate:'بعد از هر تصمیم، نتیجهٔ نهایی پیش از نمایش بعدی در دسترس است.',same_day:'تمام نتیجه‌های نهایی در پایان روز نمایش به الگوریتم می‌رسند.',delayed:'الگوریتم در پایان هر روز فقط نتیجه‌های قطعی را دریافت می‌کند. پس از آخرین نمایش تا هفت روز برای رسیدن نتیجه‌ها صبر می‌کنیم.'}[mode];
+  $('ipm').textContent=fmt(a.ipm);$('delta').textContent=(a.ipm>b.ipm?'+':'')+fmt(a.ipm-b.ipm);
+  $('ci').textContent='بازهٔ ۹۵٪ از '+fmt(a.ipm_lo)+' تا '+fmt(a.ipm_hi);
+  $('reg').textContent=fmt(a.regret);$('best').textContent=fmt(a.best_pct)+'%';
+  bars('ads',a,b,{share_A:'A',share_B:'B',share_C:'C',share_D:'D',share_E:'E',share_F:'F'},true);
+  bars('groups',a,b,{games:'بازی',shopping:'خرید',education:'آموزش'},false);
+  for(const l of document.querySelectorAll('.legend'))l.innerHTML=lineLegend(a.policy,0)+lineLegend(b.policy,1);
+  $('rows').innerHTML=rows.map(r=>'<tr class="'+(r===a?'chosen':'')+'"><td>'+r.policy+'</td>'+
+  [r.installs,r.ipm].map(v=>'<td>'+fmt(v)+'</td>').join('')+'<td>'+fmt(r.ipm_lo)+' – '+fmt(r.ipm_hi)+'</td>'+
+  [r.ipm_sd,r.ctr_pct,r.regret,r.best_pct].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
+  const pair=data.paired.find(r=>r.mode===mode&&r.ref_mode===mode&&r.policy===a.policy&&r.ref_policy===b.policy);
+  $('contrast').textContent=pair?'بازهٔ ۹۵٪ اختلاف جفت‌شدهٔ نصب در هزار نمایش برای دو روش انتخابی از '+fmt(pair.lo)+' تا '+fmt(pair.hi)+' است.':'بازهٔ اطمینان و انحراف معیار جدول مربوط به نصب در هزار نمایش هستند.';
+  chart();
+}
+for(const id of ['first','second','mode','metric'])$(id).onchange=refresh;
+$('days').oninput=chart;
+refresh();
+</script>
+</html>

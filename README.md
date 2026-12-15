@@ -1,6 +1,61 @@
 # Adaptive Ad Recommendation under Delayed and Partial Feedback
 
-[راهنمای فارسی فاز اول و مثال قدم‌به‌قدم](PHASE1.fa.md)
+[راهنمای فاز اول](PHASE1.fa.md) · [آموزش و تحلیل نتایج فاز دوم](PHASE2.fa.md)
+
+## Phase 2 · How much does delayed feedback cost?
+
+Six learners, a random baseline and an oracle compete for one ad slot.
+Each request has a single observed outcome. All numbers below come from
+a synthetic environment with explicit category and device match features.
+
+| Policy | Immediate IPM | End-of-day IPM | Delayed IPM | Delayed expected regret |
+|---|---:|---:|---:|---:|
+| Random | 8.65 | 8.65 | 8.65 | 289.67 |
+| Greedy | 10.05 | 10.09 | 10.21 | 273.31 |
+| ε-Greedy (0.10) | 10.09 | 10.22 | 10.09 | 273.27 |
+| UCB1 | 8.84 | 8.83 | 8.70 | 287.63 |
+| Beta Thompson | 10.10 | 9.65 | 9.74 | 274.06 |
+| LinUCB | 28.19 | 27.33 | 26.05 | 46.48 |
+| Contextual TS | 28.39 | 27.77 | 26.26 | 42.06 |
+| Oracle | 29.37 | 29.37 | 29.37 | 0.00 |
+
+IPM is final installs per 1,000 impressions. Contextual TS lost 1.50 IPM
+under delayed reporting relative to the daily batch control. Its delayed
+advantage over LinUCB was 0.21 IPM (paired 95% bootstrap interval −0.49
+to 0.85). These results describe the simulator only.
+
+### Reproduce with Python 3.10+ and NumPy
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m adlab --policy ContextualTS --mode delayed --seed 42
+python -m adlab.evaluation.benchmark --workers 4 --seeds 20 --days 14 --per-day 1000
+python -m adlab.evaluation.plots output/phase2
+```
+
+Open [the bundled Persian comparison](reports/phase2/compare-fa.html)
+locally after downloading the repository, or open the regenerated
+`output/phase2/compare-fa.html`. No server or network connection is needed.
+Use `--workers 1` for serial runs. See `python -m adlab --help` for all choices.
+
+- [Independent runs](reports/phase2/runs.csv) cover 20 paired seeds (0–19),
+  12 policy configurations including five epsilon values, and three schedules.
+- [Summary](reports/phase2/summary.csv) reports means, sample SDs and percentile
+  intervals from 10,000 seed resamples. [Contrasts](reports/phase2/paired.csv)
+  resample within-seed differences. These exploratory intervals are unadjusted.
+- [Learning curves](reports/phase2/curves.csv) credit all installs to the day
+  of the impression after complete follow-up. Pending labels never train a policy.
+- [Configuration](reports/phase2/config.json) records the exact runtime versions.
+  The original zero-one feature experiment is archived under
+  [encoding-check](reports/encoding-check) for the LinUCB cold-start comparison.
+
+The simulator uses a fixed six-ad catalog. Both contextual learners share a
+linear model across ads. Gaussian Thompson sampling approximates binary rewards.
+The two Thompson methods sample actions directly and leave marginal propensity
+blank in the logs. Do not feed those missing propensities to an IPS estimator.
+
+## Phase 1 · Simulator and random baseline
 
 Phase 1 simulates six ads, one placement per independent request and a
 uniform random baseline. From this directory, use Python 3.10+ and NumPy.

@@ -1,0 +1,8 @@
+{
+  "days": 14,
+  "per_day": 1000,
+  "seeds": 20,
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "bootstrap": 10000
+}
