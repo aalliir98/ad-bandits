@@ -80,8 +80,19 @@ class TestBandits(unittest.TestCase):
                 self.assertEqual(Oracle().distribution(user, ADS)[k], 1.)
                 self.assertEqual(regret(user, k), 0.)
                 self.assertGreater(regret(user, (k+1)%6), 0.)
-                self.assertEqual(features(user)[k].tolist(), [1, 1, 1, 1, hour>=18])
+                self.assertEqual(features(user)[k].tolist(), [1, 1, 1, 1, 1 if hour>=18 else -1])
                 self.assertLess(max(rates(user)), 1.)
+
+    def test_equal_initial_ucb_bonus(self):
+        for ad in ADS:
+            user = Context(ad.category, ad.preferred_device, 7)
+            np.testing.assert_allclose(LinUCB().distribution(user, ADS), np.ones(6)/6)
+
+    def test_contextual_ts_can_select_both_identical_rows(self):
+        rng = np.random.default_rng(42)
+        p = ContextualTS()
+        selected = {p.sample(USER, ADS, rng) for _ in range(500)}
+        self.assertEqual(selected, set(range(6)))
 
 
 class TestTiming(unittest.TestCase):

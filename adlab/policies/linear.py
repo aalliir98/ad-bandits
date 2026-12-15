@@ -58,4 +58,7 @@ class ContextualTS(Linear):
             self._factor = np.linalg.cholesky(self.inverse)
         # One shared coefficient draw per request, applied to all candidates.
         theta = self.theta + self.scale * (self._factor @ rng.standard_normal(DIM))
-        return int(np.argmax(x @ theta))
+        scores = x @ theta
+        # Two ads can have identical feature rows. Avoid catalog-order bias.
+        tied = np.flatnonzero(scores == scores.max())
+        return int(tied[0] if len(tied) == 1 else rng.choice(tied))
