@@ -1,6 +1,44 @@
 # Adaptive Ad Recommendation under Delayed and Partial Feedback
 
-[راهنمای فاز اول](PHASE1.fa.md) · [آموزش و تحلیل نتایج فاز دوم](PHASE2.fa.md)
+[راهنمای فاز اول](PHASE1.fa.md) · [آموزش فاز دوم](PHASE2.fa.md) · [راهنمای فاز سوم](PHASE3.fa.md)
+
+## Phase 3 · Learning while conversions are still pending
+
+[Open the offline Persian report locally](reports/phase3/compare-fa.html) to follow
+clicks 18 and 981, inspect calibration, compare learning curves, and explore risk sets.
+The benchmark has two parts. Five estimators predict seven-day conversion for
+the same held-out clicks on a random-policy log. Separately, each method revises
+daily ridge statistics for Contextual TS and LinUCB on fresh online trajectories.
+
+| Method | Next-click log loss ↓ | Contextual TS IPM ↑ | LinUCB IPM ↑ |
+|---|---:|---:|---:|
+| Phase 2, wait for each final label | — | 26.264 | 26.050 |
+| Provisional zero | 0.42742 | 25.750 | 25.825 |
+| Mature cohorts only | 0.42580 | 18.946 | 16.779 |
+| Inverse delay CDF | 0.42749 | 27.050 | 26.914 |
+| Stratified Kaplan–Meier | 0.45177 | 26.332 | 26.421 |
+| Joint logistic incidence and delay PMF | 0.42545 | 27.075 | 26.925 |
+| Same-day control | — | 27.768 | 27.329 |
+
+Across 20 paired seeds the joint model gained 0.811 installs per thousand
+impressions over the phase-two Contextual TS baseline (95% paired bootstrap
+interval 0.207 to 1.296). Its difference from weighting was 0.025 (−0.182 to
+0.204). These are exploratory simulations with unadjusted intervals.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python -m adlab --policy ContextualTS --delay-model joint --seed 42
+python -m adlab.delay.benchmark --workers 4 --seeds 20 --days 14 --per-day 1000 --test-days 7
+python -m adlab.delay.report output/phase3
+```
+
+The benchmark writes CSV tables, configuration and a standalone HTML file in
+`output/phase3`. The last command only refreshes the report. The bundled
+[per-run results](reports/phase3/runs.csv), [prediction scores](reports/phase3/predictions.csv)
+and [paired contrasts](reports/phase3/paired.csv) use the default dimensions.
+For a single delayed run choose `naive`, `mature`, `weighted`, `survival` or
+`joint` with either contextual policy. Omit `--delay-model` for phase-two behavior.
 
 ## Phase 2 · How much does delayed feedback cost?
 

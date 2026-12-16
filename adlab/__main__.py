@@ -8,6 +8,8 @@ from .experiment import MODES, Run, simulate
 from .evaluation.benchmark import POLICIES, measure
 from .replay import write_replay
 from .world import ADS
+from .delay.models import METHODS
+from .delay.evaluation import LEARNERS
 
 
 def write_csv(path, rows):
@@ -43,24 +45,34 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--policy", choices=POLICIES, default="Random")
     parser.add_argument("--mode", choices=MODES, default="delayed")
+    parser.add_argument("--delay-model", choices=METHODS,
+                        help="Daily correction for ContextualTS or LinUCB in delayed mode")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if min(args.days, args.per_day) <= 0 or args.seed < 0:
         parser.error("Use positive days and per-day, and a nonnegative seed")
+    if args.delay_model and (args.mode != "delayed" or args.policy not in LEARNERS):
+        parser.error("--delay-model requires delayed mode and ContextualTS or LinUCB")
+    label = args.policy
+    if args.delay_model:
+        policy = LEARNERS[args.policy][1](args.delay_model)
+        label += "-" + args.delay_model
+    else:
+        policy = POLICIES[args.policy]()
     if args.out is None:
         args.out = Path("output")
         if (args.policy, args.mode) != ("Random", "delayed"):
-            args.out /= f"{args.policy}-{args.mode}"
-    run = simulate(POLICIES[args.policy](), days=args.days, per_day=args.per_day,
+            args.out /= f"{label}-{args.mode}"
+    run = simulate(policy, days=args.days, per_day=args.per_day,
                    seed=args.seed, mode=args.mode)
-    export(run, args.out, args.policy, args.mode)
+    export(run, args.out, label, args.mode)
     metrics, curve = measure(run, args.days)
     write_csv(args.out / "learning.csv", curve)
     n = len(run.impressions)
     clicks = sum(d.clicks for d in run.daily)
     early = sum(d.installs_received for d in run.daily[:args.days])
     total = sum(d.installs_received for d in run.daily)
-    print(f"{args.policy} | {args.mode} | seed={args.seed} | {args.days} serving days")
+    print(f"{label} | {args.mode} | seed={args.seed} | {args.days} serving days")
     print(f"Expected regret: {metrics['regret']:.2f} | optimal choices: {metrics['best_pct']:.2f}%")
     print(f"Impressions: {n:,} | clicks: {clicks:,} | CTR: {clicks / n:.2%}")
     print(f"Installs known at end of day {args.days}: {early}")

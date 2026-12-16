@@ -81,6 +81,9 @@ def simulate(policy: Policy, *, days=14, per_day=1000, seed=42, mode="delayed") 
     run = Run([], [], [])
     sample = getattr(policy, "sample", None)
     diagnostic = getattr(policy, "off_greedy", None)
+    observe_day = getattr(policy, "observe_day", None)
+    if observe_day is not None and mode != "delayed":
+        raise ValueError("Daily delay models require the delayed schedule")
 
     # 1. Generate requests only during the serving period.
     # 2. Continue processing feedback after serving stops.
@@ -111,7 +114,11 @@ def simulate(policy: Policy, *, days=14, per_day=1000, seed=42, mode="delayed") 
 
         # A policy sees exactly one final label per shown ad, only when due.
         arrived = queue.pop(day, [])
-        if mode != "immediate":
+        if observe_day is not None:
+            # The daily learner sees clicks and due labels only, never the queue.
+            today = run.impressions[-n:] if n else []
+            observe_day(day, today, arrived)
+        elif mode != "immediate":
             for event in arrived:
                 policy.observe(event)
         run.feedback.extend(arrived)

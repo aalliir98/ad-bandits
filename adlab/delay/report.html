@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاز سوم | مدل‌سازی تأخیر نصب</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f6f5;color:#173744;margin:0;font:15px/1.95 Tahoma,sans-serif}
+main,header div{width:min(1080px,94%);margin:auto}
+header{background:#113842;color:#fff;padding:30px 0;border-bottom:4px solid #d5aa5e}
+header small{color:#c3e6db}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(23px,3vw,34px)}
+h2{font-size:20px}p,small{color:#476370}header p{color:#ebf9f5;margin:0}
+section{background:white;border:1px solid #d9e3e1;border-radius:14px;padding:22px;margin:20px 0}
+.scroller{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:center;border-bottom:1px solid #dce5e4;padding:7px 10px}thead{background:#edf5f2}
+tbody th{text-align:right}td{direction:ltr}tr.ref{background:#fff7e6}
+select{font:inherit;border:1px solid #9aafac;border-radius:8px;padding:4px 10px;color:#0b6255;background:#fff}
+label{display:inline-block;margin:4px 0 10px 12px}
+aside{background:#ecf6f3;border-right:4px solid #248570;padding:10px 16px;margin:12px 0}
+details{margin-top:16px}summary{cursor:pointer;color:#066659;font-weight:bold}
+svg{display:block;width:100%;font:15px Arial;direction:ltr}
+#legend span{display:inline-block;margin-left:20px;font-weight:bold}
+h3{margin:18px 0 2px;font-size:16px}
+input[type=range]{accent-color:#007463;vertical-align:middle;width:min(60vw,325px)}
+footer{padding:10px 0 30px;color:#48616b}
+@media(max-width:620px){section{padding:14px}body{font-size:14px}h2{font-size:18px}}
+@media print{section{break-inside:avoid}header,header p,header small{color:#173744}body{font-size:10pt}.scroller{overflow:visible}}
+</style>
+<header><div><small>پروژهٔ انتخاب تبلیغ　/　فاز ۳　/　دادهٔ شبیه‌سازی‌شده</small>
+<h1>با نصب‌هایی که هنوز ندیده‌ایم چه کنیم؟</h1>
+<p id="setup"></p></div></header>
+<main>
+<section id="demo">
+<h2>از فاز اول تا امروز، دو کلیک با سرنوشت متفاوت</h2>
+<p>روز را تغییر بده تا ببینی هر روش چقدر پاداش برای این دو کلیک در نظر می‌گیرد. این مثال از اجرای تصادفی فاز اول با بذر ۴۲ است و در میانگین آزمایش‌ها حساب نشده است.</p>
+<label>پایان روز <output id="asof" for="day"></output>　
+<input id="day" type="range" min="1" max="8" value="1" dir="ltr"></label>
+<div class="scroller" id="trace"></div>
+<small>خط تیره یعنی نمونه هنوز وارد آموزش نشده است. در روش وزن‌دهی، عدد بزرگ‌تر از یک وزن یک نصب دیده‌شده است. در مدل مشترک، عدد بین صفر و یک تخمین موقت است و با رسیدن جواب جایگزین می‌شود.</small>
+</section>
+<section><h2>۱. پیش‌بینی نصب پس از کلیک</h2>
+<p id="forecast"></p>
+<div class="scroller" id="prediction"></div>
+<small>سه معیار خطا هرچه کمتر باشند بهتر است. میانگین احتمال پیش‌بینی‌شده و نرخ واقعی، درصدی از کلیک‌ها هستند. بازه، اختلاف خطای لگاریتمی با روش ساده را نشان می‌دهد.</small>
+<details><summary>بررسی کالیبراسیون به تفکیک بازهٔ احتمال</summary>
+<label>روش <select id="calibration"></select></label>
+<p>کلیک‌های همهٔ اجراها در این جدول تجمیع شده‌اند. بازه‌های خالی حذف شده‌اند. در جدول بالا، ECE هر اجرا جداگانه محاسبه و بعد میانگین گرفته شده است.</p>
+<div class="scroller" id="bins"></div></details>
+</section>
+<section><h2>۲. انتخاب تبلیغ</h2>
+<label>سیاست <select id="policy" dir="ltr"><option>ContextualTS</option><option>LinUCB</option></select></label>
+<div class="scroller" id="performance"></div>
+<aside id="contrast"></aside>
+<small>IPM تعداد نصب در هزار نمایش است. پشیمانی، مجموع نصب مورد انتظار از دست‌رفته است. کنترل پایان روز جواب نهایی هر نمایش را همان شب می‌گیرد. اوراکل احتمال واقعی همهٔ گزینه‌ها را می‌داند.</small>
+<h3>میانگین نصب تجمعی در هزار نمایش تا هر روز</h3>
+<label>مقایسه با <select id="model"></select></label>
+<div id="legend"></div>
+<svg viewBox="0 0 820 260" id="learning" role="img" aria-label="نمودار یادگیری"></svg>
+<small>محور افقی روز نمایش است. نصب‌ها پس از پیگیری کامل به روز نمایش نسبت داده شده‌اند.</small>
+</section>
+<section><h2>۳. تأخیر و تحلیل بقا</h2>
+<p id="example"></p>
+<label>دستهٔ تبلیغ <select id="category"><option value="games">بازی</option><option value="shopping">خرید</option><option value="education">آموزش</option></select></label>
+<label>علاقه <select id="match"><option value="1">مطابق</option><option value="0">نامطابق</option></select></label>
+<label>دستگاه <select id="device"><option value="1">مطابق</option><option value="0">نامطابق</option></select></label>
+<div class="scroller" id="timing"></div>
+<p>خطر روزانه سهم نصب از افراد در معرض خطر در ابتدای روز است. بقا، احتمال برآوردیِ نصب نکردن تا پایان همان روز است. خط تیره یعنی کسی برای تخمین باقی نمانده است.</p>
+<h3>از بین نصب‌های نهایی، چند درصد تا هر روز اتفاق می‌افتند؟</h3>
+<p>در جدول زیر زمان نصب فقط برحسب دستهٔ تبلیغ مدل شده است. دو گزینهٔ تطابق روی این جدول اثر ندارند.</p>
+<div class="scroller" id="timedistribution"></div></section>
+<footer>اعداد جدول‌ها میانگین اجراها هستند. بازه‌های ۹۵٪ با بوت‌استرپ جفتی روی بذرها محاسبه شده‌اند. این مقایسه‌ها اکتشافی‌اند و برای تعدد آزمون‌ها تعدیل نشده‌اند. همهٔ داده‌ها مصنوعی‌اند.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const cfg=data.config, $=id=>document.getElementById(id);
+const fmt=(x,n=2)=>(Math.sign(x)*Math.round((Math.abs(x)+1e-10)*10**n)/10**n).toFixed(n);
+$('setup').textContent=cfg.seeds+' بذر مشترک، '+cfg.days+' روز نمایش، روزانه '+cfg.per_day+' درخواست و '+cfg.window+' روز پیگیری نهایی';
+$('forecast').textContent='در پایان هر روز مدل‌ها را به‌روز کردیم. برای '+cfg.test_days+' روز بعد از روز '+cfg.days+'، احتمال نصب کلیک‌های روز بعد را روی ترافیک تصادفی مشترک سنجیدیم.';
+$('example').textContent='نمونه‌ای از داده‌های در دسترس در پایان روز '+cfg.days+'، بذر صفر. هر ردیف جدول بقا نشان می‌دهد چند کلیک هنوز در معرض نصب بوده‌اند.';
+const names={naive:'صفر موقت',mature:'فقط دادهٔ کامل',weighted:'وزن‌دهی',survival:'کاپلان مایر',joint:'مدل مشترک',wait:'انتظار تا جواب قطعی',same_day:'کنترل پایان روز',oracle:'اوراکل'};
+for(const id of ['model','calibration']){
+ for(const m of cfg.methods) $(id).add(new Option(names[m],m));
+ $(id).value='joint';
+}
+function table(id,headers,rows,ref){
+ $(id).innerHTML='<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map(([k,...cells])=>'<tr class="'+(k===ref?'ref':'')+'"><th scope="row">'+(names[k]||k)+'</th>'+
+ cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+const find=(rows,p,m,k)=>rows.find(r=>r.policy===p&&r.method===m&&r.metric===k);
+const value=(p,m,k,n)=>fmt(find(data.summary,p,m,k).mean,n);
+function comparison(policy,method,metric,n){
+ const r=find(data.paired,policy,method,metric);
+ return r?fmt(r.diff,n)+' ['+fmt(r.lo,n)+', '+fmt(r.hi,n)+']':'—';
+}
+table('prediction',['روش','Log Loss ↓','Brier ↓','ECE ↓','پیش‌بینی ٪','واقعی ٪','اختلاف و بازهٔ ۹۵٪'],
+ cfg.methods.map(m=>[m,...['log_loss','brier','ece'].map(k=>value('CVR',m,k,5)),
+ ...['predicted','actual'].map(k=>fmt(100*find(data.summary,'CVR',m,k).mean)),
+ comparison('CVR',m,'log_loss',5)]),'naive');
+function trace(){
+ const day=+$('day').value;
+ $('asof').textContent=day;
+ const labels={pending:'در انتظار',installed:'نصب شد',expired:'مهلت تمام شد'};
+ const rows=data.walkthrough.filter(r=>r.day===day);
+ $('demo').hidden=!rows.length;
+ table('trace',['درخواست','وضعیت',...cfg.methods.map(m=>names[m])],rows.map(r=>
+   [r.request_id,labels[r.status],...cfg.methods.map(m=>r[m]===null?'—':fmt(r[m],3))]));
+}
+function calibration(){
+ const rows=data.calibration.filter(r=>r.method===$('calibration').value);
+ const bins=[...new Set(rows.map(r=>r.left))].sort((a,b)=>a-b);
+ table('bins',['بازهٔ احتمال ٪','تعداد کلیک','پیش‌بینی ٪','نرخ واقعی ٪'],bins.map(b=>{
+   const group=rows.filter(r=>r.left===b);
+   const sum=k=>group.reduce((a,r)=>a+r[k],0);
+   const n=sum('clicks');
+   return ['<bdi>'+Math.round(b*100)+' – '+Math.round(group[0].right*100)+'</bdi>',n,
+            fmt(100*sum('predicted')/n),fmt(100*sum('actual')/n)];
+ }));
+}
+function timing(){
+ const category=$('category').value;
+ const rows=data.risk.filter(r=>r.category===category&&r.match===+$('match').value&&r.device_fit===+$('device').value);
+ table('timing',['سن کلیک به روز','در معرض خطر','نصب','خطر روزانه ٪','بقا ٪'],rows.map(r=>
+   [r.age,r.risk,r.events,r.risk?fmt(100*r.hazard):'—',r.risk?fmt(100*r.survival):'—']));
+ table('timedistribution',['روش',...rows.map(r=>'روز '+r.age)],['weighted','joint'].map(m=>
+    [m,...data.delay.filter(r=>r.category===category&&r.method===m).map(r=>fmt(100*r.cdf,1)+'%')]));
+}
+function learning(){
+ const methods=['wait',$('model').value,'same_day'];
+ const colors=['#b35a17','#007463','#4851ac'];
+ const rows=data.curves.filter(r=>r.policy===$('policy').value&&methods.includes(r.method));
+ const top=Math.max(5,Math.ceil(Math.max(...rows.map(r=>r.ipm))/5)*5);
+ const x=d=>cfg.days===1?415:50+740*(d-1)/(cfg.days-1),y=v=>224-200*v/top;
+ let svg='';
+ for(let i=0;i<=5;i++){
+   const v=i*top/5;
+   svg+='<path d="M50 '+y(v)+'h740" stroke="#d3e2e0"/><text x="40" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>';
+ }
+ for(let d=1;d<=cfg.days;d+=Math.ceil(cfg.days/14))
+   svg+='<text x="'+x(d)+'" y="249" text-anchor="middle">'+d+'</text>';
+ $('legend').innerHTML=methods.map((m,i)=>'<span style="color:'+colors[i]+'">● '+names[m]+'</span>').join('');
+ methods.forEach((m,i)=>{
+   const path=rows.filter(r=>r.method===m).sort((a,b)=>a.day-b.day);
+   svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+
+        path.map(r=>x(r.day)+','+y(r.ipm)).join(' ')+'"/>';
+   for(const r of path)svg+='<circle fill="'+colors[i]+'" cx="'+x(r.day)+'" cy="'+y(r.ipm)+'" r="4"><title>'+
+      names[m]+' · '+r.day+' · '+fmt(r.ipm)+' IPM</title></circle>';
+ });
+ $('learning').innerHTML=svg;
+}
+function update(){
+ const p=$('policy').value;
+ const methods=['wait',...cfg.methods,'same_day','oracle'];
+ table('performance',['روش','IPM ↑','پشیمانی ↓','تعداد نصب','انتخاب بهینه ٪','اختلاف IPM با انتظار و بازهٔ ۹۵٪'],
+ methods.map(m=>[m,...['ipm','regret','installs','best_pct'].map(k=>value(m==='oracle'?'Oracle':p,m,k)),
+ comparison(p,m,'ipm',2)]),'wait');
+ const d=find(data.paired,p,'joint','ipm');
+ $('contrast').textContent='اختلاف مدل مشترک با انتظار تا جواب قطعی برابر '+fmt(d.diff)+' نصب در هزار نمایش است. '+
+ (d.lo<=0&&d.hi>=0?'بازه شامل صفر است و جهت اثر روشن نیست.':d.lo>0?'در این آزمایش تمام بازه بالاتر از صفر است.':'در این آزمایش تمام بازه پایین‌تر از صفر است.');
+ const w=data.paired.find(r=>r.policy===p&&r.method==='joint'&&r.metric==='ipm'&&r.reference==='weighted');
+ $('contrast').innerHTML+=' اختلاف مدل مشترک با وزن‌دهی و بازهٔ آن <bdi dir="ltr">'+fmt(w.diff,3)+' ['+fmt(w.lo,3)+', '+fmt(w.hi,3)+']</bdi> است.';
+ learning();
+}
+$('policy').onchange=update;
+$('day').oninput=trace;
+trace();
+$('model').onchange=learning;
+$('calibration').onchange=calibration;
+for(const id of ['category','match','device']) $(id).onchange=timing;
+calibration();
+timing();
+update();
+</script>
+</html>
