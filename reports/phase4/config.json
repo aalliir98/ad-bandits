@@ -1,0 +1,42 @@
+{
+  "days": 14,
+  "train_days": 3,
+  "per_day": 1000,
+  "seeds": 20,
+  "ts_draws": 2048,
+  "bootstrap": 5000,
+  "loggers": {
+    "Uniform": [
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666,
+      0.16666666666666666
+    ],
+    "Skewed": [
+      0.9166666666666667,
+      0.016666666666666666,
+      0.016666666666666666,
+      0.016666666666666666,
+      0.016666666666666666,
+      0.016666666666666666
+    ]
+  },
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "sources": {
+    "random.csv": {
+      "url": "https://raw.githubusercontent.com/st-tech/zr-obp/8cbd5fa4558b7ad2ba4781546d6604e4cc3e07c4/obd/random/all/all.csv",
+      "sha256": "7168295b6e0a9eabcf3392320a5dd434e542b68e705d5cd9491499af589812f1"
+    },
+    "bts.csv": {
+      "url": "https://raw.githubusercontent.com/st-tech/zr-obp/8cbd5fa4558b7ad2ba4781546d6604e4cc3e07c4/obd/bts/all/all.csv",
+      "sha256": "0ad874e4dbf6902f0845dd478ad8dde5ef6903583d3ffaace78411bdad064106"
+    },
+    "criteo.txt": {
+      "url": "https://www.cs.cornell.edu/~adith/Criteo/sample.txt",
+      "sha256": "8b3e2fde7a39a1b9f5b81c0c2d44d9caff2038efa2a830c1a2edf953e7b524fa"
+    }
+  }
+}

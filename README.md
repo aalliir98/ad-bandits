@@ -1,6 +1,61 @@
 # Adaptive Ad Recommendation under Delayed and Partial Feedback
 
-[راهنمای فاز اول](PHASE1.fa.md) · [آموزش فاز دوم](PHASE2.fa.md) · [راهنمای فاز سوم](PHASE3.fa.md)
+[راهنمای فاز اول](PHASE1.fa.md) · [آموزش فاز دوم](PHASE2.fa.md) · [راهنمای فاز سوم](PHASE3.fa.md) · [راهنمای فاز چهارم](PHASE4.fa.md)
+
+## Phase 4 · Off-policy evaluation
+
+[Open the standalone Persian report locally](reports/phase4/compare-fa.html)
+to switch logging policies, compare estimates with simulator ground truth and
+trace a single impression through the calculation.
+
+Each of 20 seeds trains LinUCB, Contextual TS and a click × conversion reward
+model on three days of uniform traffic followed through the seven-day window.
+The evaluation freezes the policies and uses 14,000 fresh requests per seed.
+Contextual TS uses a fixed empirical distribution from 2,048 draws per segment.
+Both logging policies, the direct simulator run and the exact expected value
+share the same test traffic. We evaluate fixed decisions, without subsequent
+online updates. The random target is a control.
+
+| Target | Logger | Mean effective sample size | IPS RMSE | SNIPS RMSE | DM RMSE | DR RMSE |
+|---|---|---:|---:|---:|---:|---:|
+| LinUCB | Uniform | 2,329 | 3.897 | 4.157 | 5.438 | 4.130 |
+| LinUCB | 91.7% ad A | 321 | 13.562 | 12.789 | 5.438 | 13.011 |
+| Contextual TS | Uniform | 2,526 | 3.733 | 3.940 | 5.151 | 3.934 |
+| Contextual TS | 91.7% ad A | 347 | 13.085 | 12.343 | 5.151 | 12.549 |
+
+Errors are in installs per thousand impressions relative to the conditional
+expected value. The [summary](reports/phase4/summary.csv) includes bias,
+MAE, RMSE and paired differences in absolute error versus IPS with exploratory
+95% bootstrap intervals over seeds. DM uses the same fitted model and contexts
+for both loggers, so its predictions stay fixed. Its accuracy depends on model fit.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python -m adlab.ope.benchmark --workers 4 --download
+python -m adlab.ope.report output/phase4
+```
+
+Omit `--download` for a simulation-only run. Use `--data output/phase4-data`
+to reuse the three verified files offline. The last command refreshes the HTML
+from saved tables. Input URLs and SHA-256 digests are recorded in
+[config.json](reports/phase4/config.json). Only derived click summaries and
+synthetic logs are included here.
+
+The [click analysis](reports/phase4/clicks.csv) has two separate examples.
+
+- [ZOZO Open Bandit Dataset](https://github.com/st-tech/zr-obp/tree/master/obd),
+  [Saito, Aihara, Matsutani and Narita](https://arxiv.org/abs/2008.07146).
+  Fit smoothed item frequencies and click rates by position on Nov 24–26, 2019
+  from the BTS sample. Evaluate that fixed exposure mix and a uniform control
+  on 6,023 random-policy rows from Nov 27–30. Assume no cross-position effects.
+  The estimand is marginal CTR by slot. Day bootstrap intervals condition on
+  the fitted model and target. Four days and 25 clicks limit interpretation.
+- [Criteo banner sample, Lefortier et al.](https://www.cs.cornell.edu/~adith/Criteo/).
+  For uniform ordered slates without replacement, correct for 10% retention
+  of non-clicks. Only chosen-slate propensities are used. Support cannot be
+  verified for every possible slate. Effective sample size is about 14 out of
+  412, so IPS and SNIPS are diagnostic only.
 
 ## Phase 3 · Learning while conversions are still pending
 

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ارزیابی آفلاین سیاست‌ها | فاز چهارم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#153637;font:15px/1.95 Tahoma,Arial,sans-serif}
+main{width:min(980px,94%);margin:32px auto}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(23px,4vw,36px);line-height:1.55}
+h2{font-size:19px}header,section{padding:clamp(16px,4vw,32px);border-radius:18px;margin-block:18px}
+header{background:#123d3f;color:white}header small{color:#90e6ca}header p{color:#ceede6}
+section{background:white;border:1px solid #dfe7df}small,.hint{color:#4b6a69;font-size:13px}
+label,button,select{font:inherit}select,button{padding:6px 12px;border:1px solid #acc7c0;border-radius:8px;background:white;color:#153637;cursor:pointer}
+button[aria-pressed=true]{background:#12685e;color:white;border-color:#12685e}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:18px 0}
+.cards div{background:#edf5f2;padding:14px;border-radius:12px}.cards b{display:block;font:600 24px/1.6 Arial;color:#12685e;text-align:right}
+bdi,td{font-variant-numeric:tabular-nums}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:10px;border-bottom:1px solid #e6ece9}
+th{font-size:13px;color:#496563}td{direction:ltr}td:first-child{font-weight:bold}.scroll{overflow:auto}
+.bar{display:inline-block;width:90px;background:#eef2f1;height:9px;margin-left:10px;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#167e73}.warn{background:#fff3dc;color:#73481c;padding:14px;border-radius:10px}
+a{color:#08685d}details{margin-top:16px}summary{cursor:pointer;font-weight:bold}code{display:block;direction:ltr;text-align:left;background:#edf5f2;padding:12px;border-radius:8px;overflow:auto}
+</style>
+<main>
+<header><small>آزمایشگاه تبلیغات ‌ / ‌ فاز ۴</small>
+<h1>اگر تبلیغ دیگری انتخاب می‌کردیم چه می‌شد؟</h1>
+<p>از تصمیم‌های ثبت‌شده، تعداد نصب یک سیاست ثابت را تخمین می‌زنیم. در شبیه‌ساز می‌توانیم جواب را هم حساب کنیم و خطای تخمین را ببینیم.</p>
+<div id="setup"></div></header>
+<section>
+<h2>مقایسه با شبیه‌ساز</h2>
+<div class="controls"><label for="policy">سیاست هدف</label>
+<select id="policy" dir="ltr"><option>LinUCB</option><option>ContextualTS</option><option>Random</option></select>
+<span>نمایش در لاگ</span><button aria-pressed="true" data-log="Uniform">برابر</button>
+<button aria-pressed="false" data-log="Skewed">متمایل به A</button></div>
+<div aria-live="polite">
+<div id="cards" class="cards"></div>
+<p class="hint" id="support"></p>
+<div class="scroll"><table><thead><tr><th>روش</th><th>تخمین نصب در هزار</th><th>میانگین خطا</th><th>بازهٔ ۹۵٪ خطا</th><th>RMSE ↓</th></tr></thead><tbody id="estimates"></tbody></table></div>
+<p id="missing" class="hint"></p></div>
+<details><summary>چطور جدول را بخوانم؟</summary>
+<p>مرجع، میانگین نصب مورد انتظار روی همان کاربران است. اجرای مستقیم، نصب‌های واقعاً رخ‌داده در شبیه‌ساز را می‌شمارد. برای سنجش خطا از مرجع استفاده می‌کنیم. خطای مثبت یعنی بیش‌برآورد. ستون آخر خطاهای بزرگ را بیشتر جریمه می‌کند و مقدار کمتر بهتر است. طول میله‌ها در هر جدول نسبت به بزرگ‌ترین خطای همان جدول تنظیم می‌شود.</p>
+<p>بازه‌ها از بازنمونه‌گیری اجراها به دست آمده‌اند. حجم مؤثر نشان می‌دهد بعد از وزن‌دهی تقریباً چند مشاهدهٔ هم‌وزن داریم. این شاخص به روش‌های وزن‌دار مربوط است.</p>
+<p>سیاست‌ها بعد از آموزش ثابت می‌مانند. برای تامپسون از جدول احتمال تجربی ثابت استفاده شده است. در حالت دوم حدود ۹۱٫۷٪ نمایش‌ها به تبلیغ A می‌رسد.</p></details>
+</section>
+<section>
+<h2>یک نمایش چطور وارد محاسبه می‌شود؟</h2>
+<p class="hint">اولین اجرای شبیه‌ساز، نمایش برابر، سیاست هدف LinUCB. انتخاب این بخش مستقل از جدول بالاست.</p>
+<label for="row">درخواست</label> <select id="row"></select>
+<p id="story"></p><code id="calc"></code>
+<details><summary>فرق چهار روش در یک نگاه</summary>
+<p>IPS نتیجهٔ هر نمایش را در نسبت احتمال انتخاب ضرب می‌کند و میانگین می‌گیرد. SNIPS مجموع نتایج وزن‌دار را بر مجموع وزن‌ها تقسیم می‌کند. DM با مدل، احتمال نصب را برای همهٔ انتخاب‌ها پیش‌بینی می‌کند. DR تخمین مدل را با خطای وزن‌دار تبلیغ نمایش‌داده‌شده اصلاح می‌کند.</p></details>
+</section>
+<section id="real" hidden>
+<h2>دادهٔ واقعی ‌ / ‌ نرخ کلیک</h2>
+<p id="obd"></p>
+<div class="scroll"><table><thead><tr><th>هدف</th><th>روش</th><th>نرخ کلیک</th><th>بازهٔ ۹۵٪</th><th>حجم مؤثر</th></tr></thead><tbody id="clicks"></tbody></table></div>
+<p class="hint">Exposure از فراوانی نمایش محصول در هر جایگاه ساخته شده است. بازه‌ها فقط تغییرات چهار روز آزمون را با مدل ثابت نشان می‌دهند. دربارهٔ برتری سیاست‌ها یا تعداد نصب نتیجه‌گیری نمی‌کنیم.</p>
+<p class="warn" id="criteo"></p>
+<small>منابع ‌ <a href="https://github.com/st-tech/zr-obp/tree/master/obd">ZOZO · Saito et al.</a> ‌ و ‌ <a href="https://www.cs.cornell.edu/~adith/Criteo/">Criteo · Lefortier et al.</a></small>
+</section>
+</main>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id), cfg=data.config;
+const fmt=(x,n=3)=> x==="" || x==null ? "—" : Number(x).toFixed(n);
+const range=(a,b)=>a===""?"—":fmt(a)+" … "+fmt(b);
+const card=(label,x)=>"<div>"+label+"<b dir='ltr'>"+x+"</b></div>";
+let logger="Uniform";
+el("setup").textContent=cfg.seeds+" اجرا  ·  "+cfg.train_days+" روز آموزش  ·  "+cfg.days+" روز آزمون  ·  "+cfg.per_day+" نمایش روزانه";
+function update(){
+ const rows=data.summary.filter(r=>r.logger===logger && r.policy===el("policy").value);
+ const r=rows[0], max=Math.max(...rows.map(x=>+x.rmse),1e-12);
+ el("cards").innerHTML=card("مرجع در هزار",fmt(r.truth))+card("اجرای مستقیم",fmt(r.realized))+
+ card("حجم مؤثر از "+cfg.days*cfg.per_day,fmt(r.ess,0))+card("بیشترین وزن",fmt(r.max_weight,2));
+ el("support").textContent="میانگین وزن "+fmt(r.mean_weight)+" است. مقدار مورد انتظار با پوشش کافی نزدیک یک است.";
+ el("estimates").innerHTML=rows.map(x=>"<tr><td>"+x.method+"</td><td>"+fmt(x.estimate)+"</td><td>"+fmt(x.bias)+
+ "</td><td>"+range(x.bias_low,x.bias_high)+"</td><td>"+fmt(x.rmse)+"<span class='bar'><i style='width:"+100*x.rmse/max+"%'></i></span></td></tr>").join("");
+ const missed=rows.find(x=>+x.missing);
+ el("missing").textContent=missed?"در "+missed.missing+" اجرا مجموع وزن صفر بود. SNIPS فقط روی اجراهای باقی‌مانده محاسبه شد.":"";
+}
+el("policy").onchange=update;
+const buttons=document.querySelectorAll("[data-log]");
+buttons.forEach(b=>b.onclick=()=>{logger=b.dataset.log;buttons.forEach(t=>t.setAttribute("aria-pressed",t===b));update()});
+update();
+data.example.forEach((r,j)=>el("row").add(new Option(r.request_id+" · "+r.ad+" · وزن "+fmt(r.weight,1),j)));
+function show(){
+ const r=data.example[+el("row").value];
+ el("story").textContent="تبلیغ "+r.ad+" در روز "+r.day+" نمایش داده شد. نتیجهٔ نهایی در روز "+r.observed_day+" ثبت شد. "+(+r.installed?"نصب انجام شد.":"نصبی ثبت نشد.");
+ el("calc").textContent="w = "+fmt(r.target)+" / "+fmt(r.logged)+" ≈ "+fmt(r.weight)+"\nIPS row = "+fmt(r.weight)+" × "+r.installed+" = "+fmt(r.weight*r.installed)+
+ "\nDR row ≈ "+fmt(r.dm,5)+" + "+fmt(r.weight)+" × ("+r.installed+" − "+fmt(r.prediction,5)+") ≈ "+fmt(r.dr,5);
+}
+el("row").onchange=show; el("row").value=Math.max(0,data.example.findIndex(x=>+x.weight>0));show();
+if(data.clicks.length){
+ el("real").hidden=false;
+ const z=data.clicks.filter(r=>r.dataset==="ZOZO"), c=data.clicks.filter(r=>r.dataset==="Criteo");
+ el("obd").textContent="در لاگ تصادفی پیشنهاد محصول ZOZO، از "+z[0].n+" نمایش آزمایشی، "+z[0].clicks+" مورد کلیک شد.";
+ el("clicks").innerHTML=z.map(x=>"<tr><td>"+x.policy+"</td><td>"+x.method+"</td><td>"+fmt(x.ctr_pct)+"%</td><td>"+range(x.low_pct,x.high_pct)+"%</td><td>"+fmt(x.ess,0)+"</td></tr>").join("");
+ el("criteo").textContent="در نمونهٔ تبلیغاتی Criteo برای چیدمان تصادفی، بعد از اصلاح نمونه‌گیری، IPS برابر "+fmt(c[0].ctr_pct)+"٪ و SNIPS برابر "+fmt(c[1].ctr_pct)+"٪ است. حجم مؤثر از "+c[0].n+" نمایش به حدود "+fmt(c[0].ess,0)+" رسیده و میانگین وزن "+fmt(c[0].mean_weight)+" است. این تخمین‌ها برای تصمیم‌گیری قابل اتکا نیستند.";
+}
+</script>
+</html>
