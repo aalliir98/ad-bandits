@@ -1,6 +1,53 @@
 # Adaptive Ad Recommendation under Delayed and Partial Feedback
 
-[راهنمای فاز اول](PHASE1.fa.md) · [آموزش فاز دوم](PHASE2.fa.md) · [راهنمای فاز سوم](PHASE3.fa.md) · [راهنمای فاز چهارم](PHASE4.fa.md) · [راهنمای فاز پنجم](PHASE5.fa.md)
+AdLab simulates ad selection when only the displayed ad receives feedback
+and installs can arrive up to seven days later. It compares bandit policies,
+models delayed conversions, evaluates frozen policies on historical logs and
+runs randomized online experiments in a synthetic world.
+
+[دموی مصاحبه و راهنمای فارسی](PHASE6.fa.md) · [گزارش نهایی آزمایش‌ها](reports/phase6/RESULTS.fa.md) · [Architecture](ARCHITECTURE.md)
+
+## Phase 6 · Interactive dashboard
+
+**Quick demo** — Open [dashboard-fa.html](reports/phase6/dashboard-fa.html)
+locally in a browser. The portable edition includes five precomputed scenarios
+and eight policy choices. Download the repository to keep links to the earlier
+standalone reports working.
+
+**Fresh simulations** — From the repository root, use Python 3.10+ and NumPy.
+
+```sh
+python -m pip install -r requirements.txt
+python -m adlab.dashboard --open
+```
+
+The [local dashboard](http://127.0.0.1:8765/) runs on this computer.
+Use `--port 8877` to change the port and Ctrl+C to stop the server.
+Select policies and adjust traffic, feedback schedule, delay model, seed
+and exploration parameters. Compare cumulative installs, IPM, click rate,
+regret and optimal choices. Move the day slider to inspect unresolved clicks.
+The other tabs explore saved multi-run results. Export the current main
+table as CSV. All install experiments use simulated traffic.
+
+![AdLab Persian dashboard with a learning curve, exposure shares and policy comparison](reports/phase6/preview.png)
+
+The default dashboard shows one seed. For conclusions use the
+[multi-run analysis](reports/phase6/RESULTS.fa.md). The joint delay model
+gained 0.811 installs per thousand in the matched simulation, while the
+randomized split-traffic comparison was inconclusive. The two designs give
+each learner different amounts of data.
+
+```sh
+python -m adlab.dashboard --build
+python -m unittest discover -s tests
+```
+
+The build command refreshes the portable demo from the simulator and saved
+tables. No separate frontend installation is required.
+
+### Persian guides
+
+[۱ · شبیه‌ساز](PHASE1.fa.md) · [۲ · انتخاب تبلیغ](PHASE2.fa.md) · [۳ · تأخیر نصب](PHASE3.fa.md) · [۴ · ارزیابی آفلاین](PHASE4.fa.md) · [۵ · آزمایش آنلاین](PHASE5.fa.md) · [۶ · داشبورد](PHASE6.fa.md)
 
 ## Phase 5 · Randomized online evaluation in the simulator
 

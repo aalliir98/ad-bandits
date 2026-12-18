@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdLab | آزمایشگاه انتخاب تبلیغ</title>
+<link rel="icon" href="data:,">
+<style>__CSS__</style>
+</head>
+<body>
+<aside>
+ <div class="brand"><svg viewBox="0 0 42 42" width="38" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#87f0cd"/><path d="M9 29V19l6-3v13zm9 0V13l6-3v19zm9 0v-9l6-4v13z" fill="#133b3b"/></svg><strong dir="ltr">AdLab</strong></div>
+ <nav id="nav" aria-label="بخش‌های داشبورد"></nav>
+ <div class="foot"><div><i class="status"></i><span id="edition"></span></div><small>آزمایشگاه انتخاب تبلیغ</small></div>
+</aside>
+<main>
+ <header><div><div class="eyebrow" id="kicker"></div><h1 id="title"></h1></div>
+ <div class="actions"><button id="export" type="button"></button><button id="settings" class="primary" type="button"></button>
+ <a id="detail" class="btn primary" target="_blank" rel="noopener" hidden>گزارش کامل ↗</a></div></header>
+ <div id="view"></div>
+ <footer>AdLab &nbsp; / &nbsp; داده‌های شبیه‌سازی‌شده و نتایج آزمایش‌های پروژه</footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+<form id="form">
+ <div class="row"><h2 id="modalTitle">تنظیمات شبیه‌سازی</h2><button type="button" class="close" id="close" aria-label="بستن">×</button></div>
+ <p class="hint" id="formHint"></p>
+ <div id="scenarioBox"><label>سناریوی ذخیره‌شده<select id="scenario"></select></label></div>
+ <fieldset><legend>الگوریتم‌های مقایسه</legend><div class="checks" id="checks"></div></fieldset>
+ <div id="liveFields">
+  <div class="fields">
+   <label>روزهای نمایش<input name="days" type="number" required></label>
+   <label>نمایش روزانه<input name="per_day" type="number" required></label>
+   <label>بذر تصادفی (Seed)<input name="seed" type="number" required></label>
+  </div>
+  <div class="fields two">
+   <label>زمان دریافت بازخورد<select name="mode"></select></label>
+   <label>مدل تأخیر<select name="correction"></select></label>
+  </div>
+  <small>مدل تأخیر فقط روی LinUCB و ContextualTS در حالت تأخیری اعمال می‌شود.</small>
+  <details><summary>تنظیمات الگوریتم‌ها</summary>
+   <div class="fields">
+    <label>اپسیلون (ε)<input name="epsilon" type="number" step="any" required></label>
+    <label>آلفای LinUCB<input name="alpha" type="number" step="any" required></label>
+    <label>مقیاس تامپسون زمینه‌ای<input name="scale" type="number" step="any" required></label>
+   </div>
+  </details>
+ </div>
+ <div id="work" class="hint"></div><div id="error" role="alert"></div>
+ <div class="row bottom"><button class="primary" id="run" type="submit"></button><button id="reset" type="button">بازنشانی</button></div>
+</form>
+</dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>__SCRIPT__</script>
+</body></html>
