@@ -1,6 +1,59 @@
 # Adaptive Ad Recommendation under Delayed and Partial Feedback
 
-[راهنمای فاز اول](PHASE1.fa.md) · [آموزش فاز دوم](PHASE2.fa.md) · [راهنمای فاز سوم](PHASE3.fa.md) · [راهنمای فاز چهارم](PHASE4.fa.md)
+[راهنمای فاز اول](PHASE1.fa.md) · [آموزش فاز دوم](PHASE2.fa.md) · [راهنمای فاز سوم](PHASE3.fa.md) · [راهنمای فاز چهارم](PHASE4.fa.md) · [راهنمای فاز پنجم](PHASE5.fa.md)
+
+## Phase 5 · Randomized online evaluation in the simulator
+
+[Open the standalone Persian report locally](reports/phase5/compare-fa.html)
+to switch between A/B and A/A, move the observation day and inspect late installs.
+Each synthetic request represents one independent user with one impression.
+Each day we randomly assign exactly 500 of 1,000 requests to each arm before
+observing outcomes. Both policies learn nightly using their own histories and
+random streams. A uses Contextual TS with resolved labels. B uses Contextual TS
+with phase three's joint delay model. All requests stay in their assigned arm.
+
+| Metric across 40 trials | A | B | B − A | 95% interval for difference |
+|---|---:|---:|---:|---:|
+| Final installs per 1,000 impressions | 25.961 | 26.229 | +0.268 | −0.686 to +1.189 |
+| Known IPM when serving stopped | 21.314 | 21.696 | +0.382 | −0.600 to +1.321 |
+| CTR (%) | 10.632 | 10.913 | +0.281 pp | +0.069 to +0.501 pp |
+
+The primary outcome is final IPM after 14 days of serving and seven days
+of follow-up. The two-sided paired swap test gave p = 0.58105. The observed
+1.03% relative increase is inconclusive. CTR and stop-day IPM are descriptive.
+Because learning links outcomes within an arm, we bootstrap whole trial
+pairs 10,000 times and swap whole arm histories under the exchangeability
+null (19,999 Monte Carlo swaps with a plus-one correction, exact up to 14 pairs).
+These results concern repeated synthetic trials at this traffic level.
+
+**A/A warning.** The original matched control comparison used the same algorithm
+in both arms and still gave −1.514 IPM (p = 0.00680). We kept this result and
+ran a [separate follow-up](reports/phase5/aa_check.csv) on seeds 40–439.
+The pooled difference was +0.349 IPM (p = 0.06335). Two of ten new batches
+crossed 0.05. These exploratory checks do not establish calibration. Tests
+verify exact daily balance, feedback isolation, mirrored assignments and
+reproducibility. The original A/B and A/A share traffic and the A trajectory.
+
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python -m adlab.ab.benchmark --workers 4
+python -m adlab.ab.check output/phase5 --workers 4
+python -m adlab.ab.report output/phase5
+```
+
+The first benchmark writes [runs](reports/phase5/runs.csv),
+[daily means](reports/phase5/daily.csv), [contrasts](reports/phase5/summary.csv),
+[settings](reports/phase5/config.json) and HTML to `output/phase5`.
+The optional check adds ten independent A/A batches and refreshes the report.
+The final command only rebuilds HTML. Use `--control LinUCB --variant LinUCB-joint`
+for a different comparison. Use separate output folders for different designs.
+
+The planning calculator takes `--baseline 0.025 --lift 0.05` as a fixed-rate
+example. Detecting a change from 2.5% to 2.625% needs approximately 250,846
+independent observations per arm by a two-proportion normal approximation
+with 80% power and two-sided 5% significance. Adaptive policies change over
+time, so this is a planning reference only.
 
 ## Phase 4 · Off-policy evaluation
 

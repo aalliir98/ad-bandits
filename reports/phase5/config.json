@@ -1,0 +1,21 @@
+{
+  "control": "ContextualTS",
+  "variant": "ContextualTS-joint",
+  "seeds": 40,
+  "days": 14,
+  "per_day": 1000,
+  "window": 7,
+  "primary": "ipm",
+  "alpha": 0.05,
+  "bootstrap": 10000,
+  "swaps": 19999,
+  "analysis_seed": 501,
+  "baseline": 0.025,
+  "lift": 0.05,
+  "power": 0.8,
+  "fixed_n_per_arm": 250846,
+  "fixed_days": 502,
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "aa_batches": 10
+}

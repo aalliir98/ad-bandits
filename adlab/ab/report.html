@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آزمایش آنلاین | فاز پنجم</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163735;background:#f4f5ef;font:15px/1.95 Tahoma,Arial,sans-serif}
+main{width:min(970px,94%);margin:26px auto}header,section{padding:clamp(16px,3vw,30px);border-radius:18px;margin-block:16px}
+header{background:#113f40;color:white}header small{color:#9de4cf}header p{color:#dcf4ee}section{background:white;border:1px solid #dfe6de}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(22px,4vw,34px);line-height:1.55}h2{font-size:19px}
+small,.hint{color:#496765;font-size:13px}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{color:#184442;font:inherit;cursor:pointer;background:white;border-radius:10px;padding:5px 16px;border:1px solid #a7c7c1}
+button[aria-pressed=true]{color:white;background:#11675f;border-color:#11675f}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:18px 0}
+.cards div{padding:13px;border-radius:12px;background:#edf5f2;overflow-wrap:anywhere}
+.cards b{display:block;font:600 25px/1.6 Arial;text-align:right}.a{color:#136b63}.b{color:#a44925}
+bdi,td,output{font-variant-numeric:tabular-nums}#conclusion{border-right:4px solid #b9d1c5;padding-right:12px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #e6ece9;padding:9px}
+th{font-size:13px;color:#496563}td:not(:first-child){direction:ltr}
+svg{display:block;width:100%;margin:auto;direction:ltr}#timeline{width:100%;accent-color:#11675f;cursor:pointer}
+#live{padding:12px;background:#f6f6f1;border-radius:10px;margin-top:8px}summary{cursor:pointer;color:#11675f}
+#warning{padding:12px;background:#fff2db;color:#754216;border-radius:10px}
+</style>
+<main>
+<header>
+<small>آزمایشگاه تبلیغات ‌ / ‌ فاز ۵</small>
+<h1>کدام روش به نصب بیشتری رسید؟</h1>
+<p id="setup"></p>
+<div id="span"></div>
+</header>
+<section>
+<div class="row"><button id="ab" aria-pressed="true">مقایسهٔ A/B</button>
+<button id="aa" aria-pressed="false">کنترل A/A</button></div>
+<div aria-live="polite">
+<div class="cards">
+<div class="a">گروه A <b dir="ltr" id="a"></b><small id="policyA" dir="ltr"></small></div>
+<div class="b">گروه B <b dir="ltr" id="b"></b><small id="policyB" dir="ltr"></small></div>
+<div>اختلاف B منهای A <b id="delta" dir="ltr"></b><small>نصب در هزار نمایش</small></div>
+<div>تغییر نسبی <b id="lift" dir="ltr"></b><small>نسبت به گروه A</small></div>
+</div>
+<p id="conclusion"></p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>معیار</th><th>A</th><th>B</th><th>اختلاف</th><th>بازهٔ ۹۵٪ اختلاف</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="hint">اعداد میانگین اجراها هستند. اختلاف نرخ کلیک بر حسب واحد درصد و اختلاف نصب بر حسب نصب در هزار نمایش است. فقط نصب نهایی معیار آزمون اصلی است.</p>
+<p id="warning" hidden>در کنترل اولیه با دو الگوریتم یکسان هم اختلاف معنادار دیده شد. این هشدار را در تفسیر نتیجهٔ اصلی در نظر بگیرید.</p>
+<div id="audit" hidden>
+<h2>بررسی جداگانهٔ کنترل A/A</h2>
+<p id="check"></p>
+<details><summary>نتایج هر دسته از کنترل‌های تازه</summary>
+<div class="scroll"><table><thead><tr><th>دسته</th><th>تعداد اجرا</th><th>اختلاف نصب در هزار</th><th>مقدار p</th></tr></thead><tbody id="blocks"></tbody></table></div>
+<p class="hint">این بررسی تکمیلی جدا از نتیجهٔ اولیه است. آزمون‌های هر دسته اکتشافی‌اند و برای تعدد آزمون‌ها اصلاح نشده‌اند.</p></details>
+</div>
+<details><summary>آزمون آماری چطور انجام شد؟</summary>
+<p>در هر اجرا دو گروه هم‌اندازه با مدل‌های جداگانه یاد می‌گیرند. اختلاف هر اجرا را یک مشاهده می‌گیریم چون تجربهٔ کاربران قبلی روی انتخاب بعدی اثر دارد. برای ساخت بازهٔ ۹۵٪ از اجراهای کامل بازنمونه‌گیری می‌کنیم. برای محاسبهٔ مقدار p، جای دو گروه را در هر اجرا به‌تصادف عوض می‌کنیم و اختلاف‌های به همان اندازه یا شدیدتر را در هر دو جهت می‌شماریم.</p>
+<p>در A/A هر دو گروه الگوریتم یکسانی دارند و داده و انتخاب‌های تصادفی‌شان مستقل است. این یک بررسی کمکی است. نتیجه‌های شبیه‌ساز عملکرد روی کاربران واقعی را تضمین نمی‌کنند.</p>
+</details>
+</section>
+<section>
+<h2>اگر زودتر نتیجه را می‌خواندیم چه می‌دیدیم؟</h2>
+<p class="hint">میانگین نصب ثبت‌شده تا هر روز به‌ازای هزار نمایش تجمعی. ناحیهٔ سایه‌دار دورهٔ انتظار برای ثبت نصب‌های باقیمانده است.</p>
+<div class="row"><strong class="a">━ گروه A</strong><strong class="b">┄ گروه B</strong><span id="stop"></span></div>
+<svg id="chart" viewBox="0 0 690 235" role="img" aria-label="نمودار نصب تجمعی دو گروه تا پایان پیگیری"></svg>
+<label for="timeline">روز مشاهده ‌ <output id="current"></output></label>
+<input id="timeline" dir="ltr" type="range" min="1" step="1">
+<div id="live" aria-live="polite"></div>
+<p id="late" class="hint"></p>
+</section>
+<section><h2>برای تشخیص یک بهبود مشخص چند نمایش لازم است؟</h2>
+<p id="size"></p>
+<p class="hint">این برآورد برای دو نرخ ثابت، کاربران مستقل، تقسیم برابر و آزمون دوطرفه است. در این آزمایش الگوریتم‌ها در حال یادگیری‌اند و توان واقعی آن‌ها می‌تواند متفاوت باشد.</p>
+</section>
+</main>
+<script>
+const data=__DATA__, c=data.config, el=id=>document.getElementById(id);
+const fmt=(x,n=3)=>Number(x).toFixed(n), signed=x=>(x>0?"+":"")+fmt(x);
+const whole=x=>x.toLocaleString("en-US");
+const end=c.days+c.window, timeline=el("timeline");
+el("warning").hidden=data.summary.find(t=>t.test==="AA" && t.metric==="ipm").p_value>=c.alpha;
+if(data.aa_check){
+ const [all,...blocks]=data.aa_check;
+ el("audit").hidden=false;
+ el("check").textContent="در "+all.trials+" اجرای تازه، میانگین اختلاف "+fmt(all.delta)+" نصب در هزار و مقدار p برابر "+fmt(all.p_value,5)+" بود. در "+blocks.filter(b=>b.p_value<c.alpha).length+" دسته از "+blocks.length+" دستهٔ مستقل هم اختلاف معنادار ثبت شد. این تعداد دسته برای ارزیابی دقیق نرخ خطا کافی نیست.";
+ el("blocks").innerHTML=blocks.map(r=>"<tr><td>"+Number(r.batch)+"</td><td>"+r.trials+"</td><td>"+signed(r.delta)+"</td><td>"+fmt(r.p_value,5)+"</td></tr>").join("");
+}
+timeline.max=end;timeline.value=c.days;
+el("setup").textContent="هر روز "+whole(c.per_day)+" درخواست شبیه‌سازی‌شده را به‌تصادف نصف کردیم. هر الگوریتم فقط از نتیجهٔ نمایش‌های گروه خودش یاد گرفت.";
+el("span").textContent=c.seeds+" اجرای مستقل  ·  "+c.days+" روز نمایش  ·  "+c.window+" روز پیگیری  ·  "+whole(c.days*c.per_day/2)+" نمایش در هر گروه و اجرا";
+el("stop").textContent="آخرین روز نمایش "+c.days;
+el("size").textContent="با نرخ پایهٔ "+fmt(100*c.baseline,2)+"٪ و هدف بهبود نسبی "+fmt(100*c.lift,2)+"٪، برای توان "+Math.round(c.power*100)+"٪ و سطح خطای "+Math.round(c.alpha*100)+"٪ حدود "+whole(c.fixed_n_per_arm)+" نمایش برای هر گروه لازم است. با همین ترافیک روزانه، جمع‌آوری نمونه حدود "+c.fixed_days+" روز طول می‌کشد. زمان پیگیری جداست.";
+let arms;
+function chart(){
+ const day=+timeline.value, x=d=>46+622*(d-1)/(end-1);
+ const max=Math.max(5,Math.ceil(Math.max(...arms.flat().map(r=>r.ipm))/5)*5);
+ const y=v=>199-176*v/max;
+ let html='<rect fill="#eff3ed" x="'+x(c.days)+'" y="12" width="'+(668-x(c.days))+'" height="187"/>';
+ for(let k=0;k<=4;k++){
+   const v=k*max/4;
+   html+='<path stroke="#d9e3df" d="M46 '+y(v)+' H668"/><text x="36" text-anchor="end" y="'+(y(v)+5)+'">'+(+fmt(v,2))+'</text>';
+ }
+ for(const d of new Set([1,c.days,end])){
+   if((d!==1 && x(d)-46<30)||(d!==end && 668-x(d)<30))continue;
+   html+='<text x="'+x(d)+'" y="225" text-anchor="middle">'+d+'</text>';
+ }
+ html+='<path stroke="#687e78" d="M'+x(day)+' 12 V199"/>';
+ const now=arms.map(rows=>rows[day-1]);
+ arms.forEach((rows,i)=>{
+   const color=i?"#b55229":"#13796f";
+   html+='<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+(i?"8 5":"none")+'" points="'+rows.map(r=>x(r.day)+","+y(r.ipm)).join(" ")+'"/>';
+   html+='<circle r="5" fill="'+color+'" cx="'+x(day)+'" cy="'+y(now[i].ipm)+'"/>';
+ });
+ el("chart").innerHTML=html;
+ el("current").textContent=day+" از "+end;
+ el("live").textContent="نصب در هزار نمایش برای A برابر "+fmt(now[0].ipm)+" و برای B برابر "+fmt(now[1].ipm)+" بود. میانگین تعداد نتیجه‌های در انتظار در دو گروه روی هم "+fmt(now[0].pending+now[1].pending,1)+" بود.";
+}
+function update(test){
+ el("ab").setAttribute("aria-pressed",test==="AB");el("aa").setAttribute("aria-pressed",test==="AA");
+ const rows=data.summary.filter(r=>r.test===test), r=rows.find(t=>t.metric==="ipm");
+ el("policyA").textContent=c.control;el("policyB").textContent=test==="AB"?c.variant:c.control;
+ el("a").textContent=fmt(r.a);el("b").textContent=fmt(r.b);el("delta").textContent=signed(r.delta);
+ el("lift").textContent=r.lift_pct===null?"—":signed(r.lift_pct)+"%";
+ const verdict=r.p_value<c.alpha?"اختلاف در سطح ۵٪ معنادار بود.":"شواهد کافی برای اعلام تفاوت در سطح ۵٪ نداریم.";
+ el("conclusion").textContent=(test==="AA"?"هر دو گروه از یک سیاست استفاده کردند. ":"")+verdict+" مقدار p برابر "+fmt(r.p_value,5)+" است.";
+ const labels={ipm:"نصب نهایی در هزار",stop_ipm:"نصب معلوم در روز توقف",ctr_pct:"نرخ کلیک (٪)"};
+ el("rows").innerHTML=rows.map(t=>"<tr><td>"+labels[t.metric]+"</td><td>"+fmt(t.a)+"</td><td>"+fmt(t.b)+"</td><td>"+signed(t.delta)+"</td><td>"+fmt(t.low)+" … "+fmt(t.high)+"</td></tr>").join("");
+ arms=["A","B"].map(a=>data.daily.filter(t=>t.test===test && t.arm===a));
+ const late=arms.map(series=>series[end-1].installs-series[c.days-1].installs);
+ el("late").textContent="بعد از آخرین نمایش، به‌طور میانگین "+fmt(late[0],1)+" نصب برای A و "+fmt(late[1],1)+" نصب برای B ثبت شد.";
+ chart();
+}
+timeline.oninput=chart;el("ab").onclick=()=>update("AB");el("aa").onclick=()=>update("AA");update("AB");
+</script>
+</html>
