@@ -1,0 +1,3 @@
+# Standalone reports built from the source templates in adlab/.
+/reports/phase*/compare-fa.html linguist-generated=true
+/reports/phase6/dashboard-fa.html linguist-generated=true
